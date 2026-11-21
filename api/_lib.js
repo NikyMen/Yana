@@ -61,7 +61,11 @@ export async function gh(ruta, { method = "GET", body } = {}) {
   const txt = await r.text();
   const json = txt ? JSON.parse(txt) : {};
   if (!r.ok) {
-    const e = new HttpError(r.status === 401 || r.status === 403 ? 500 : r.status, `GitHub: ${json.message || r.status}`);
+    let msg = `GitHub: ${json.message || r.status}`;
+    if (r.status === 401) msg = "El token de GitHub (GITHUB_TOKEN en Vercel) es inválido o venció. Hay que generar uno nuevo.";
+    else if (r.status === 403 && /not accessible/i.test(json.message || ""))
+      msg = "El token de GitHub no tiene permiso para guardar. En GitHub → Settings → Developer settings → Fine-grained tokens, dale acceso al repo Yana con el permiso “Contents: Read and write”.";
+    const e = new HttpError(r.status === 401 || r.status === 403 ? 500 : r.status, msg);
     e.github = true;
     throw e;
   }
@@ -117,7 +121,30 @@ export function limpiarDatos(d) {
       fotos,
     };
   });
-  return { config, categorias, productos };
+  const porId = new Set(productos.map((p) => p.id));
+  const idsCombo = new Set();
+  const combos = (Array.isArray(d.combos) ? d.combos : []).map((c, i) => {
+    const id = texto(c.id, 10);
+    if (!/^[0-9a-zA-Z-]+$/.test(id)) throw new HttpError(400, `El combo ${i + 1} tiene un código inválido.`);
+    if (idsCombo.has(id)) throw new HttpError(400, `Hay dos combos con el código ${id}.`);
+    idsCombo.add(id);
+    const nombre = texto(c.nombre, 80);
+    if (!nombre) throw new HttpError(400, `Al combo ${id} le falta el nombre.`);
+    const precio = c.precio === null || c.precio === "" || c.precio === undefined ? null : Number(c.precio);
+    if (precio !== null && !(Number.isFinite(precio) && precio >= 0)) throw new HttpError(400, `El precio del combo "${nombre}" no es válido.`);
+    const vistas = new Set();
+    const piezas = [];
+    for (const x of Array.isArray(c.piezas) ? c.piezas : []) {
+      const pid = texto(x && x.id, 10);
+      if (!porId.has(pid) || vistas.has(pid)) continue;
+      vistas.add(pid);
+      piezas.push({ id: pid, cant: Math.max(1, Math.min(99, parseInt(x.cant, 10) || 1)) });
+    }
+    if (!piezas.length) throw new HttpError(400, `El combo "${nombre}" no tiene piezas.`);
+    const fotos = (Array.isArray(c.fotos) ? c.fotos : []).filter((f) => FOTO_RE.test(f)).slice(0, 12);
+    return { id, nombre, piezas: piezas.slice(0, 30), precio, descripcion: texto(c.descripcion, 1000), visible: c.visible !== false, fotos };
+  });
+  return { config, categorias, productos, combos };
 }
 
 /* ---------- Envoltorio de handlers ---------- */

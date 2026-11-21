@@ -1,7 +1,8 @@
 # Yana · catálogo web
 
 Catálogo de piezas de yeso cerámico. La gente arma "Mi pedido" y lo manda por WhatsApp
-con la lista ya escrita. Incluye un panel en **`/admin`** para editar piezas, precios,
+con la lista ya escrita. También hay **combos** (varias piezas juntas a precio especial).
+Incluye un panel en **`/admin`** para editar piezas, combos, precios,
 fotos, categorías y datos de contacto sin tocar código.
 
 ## Cómo funciona el panel
@@ -17,7 +18,7 @@ fotos, categorías y datos de contacto sin tocar código.
 | Archivo | Qué es |
 | --- | --- |
 | `index.html`, `styles.css`, `app.js` | La web pública |
-| `data/productos.json` | El catálogo (lo edita el panel) |
+| `data/productos.json` | El catálogo y los combos (lo edita el panel) |
 | `img/piezas/` | Fotos de las piezas |
 | `admin/` | Panel de administración |
 | `api/` | Funciones de Vercel que usa el panel (login y guardado en GitHub) |

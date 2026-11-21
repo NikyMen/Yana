@@ -75,11 +75,13 @@
   }
 
   function aplicarPublicado(d, b) {
+    if (!Array.isArray(d.combos)) d.combos = [];
     datos = d;
     base = b;
     snapshot = JSON.stringify(d);
-    fotosOriginales = new Set(d.productos.flatMap((p) => p.fotos));
+    fotosOriginales = fotosUsadas();
   }
+  const fotosUsadas = () => new Set([...datos.productos, ...datos.combos].flatMap((p) => p.fotos));
 
   /* ---------- Cambios pendientes ---------- */
   const haySucio = () => datos && JSON.stringify(datos) !== snapshot;
@@ -136,6 +138,7 @@
 
   function pintarTodo() {
     pintarLista();
+    pintarCombos();
     pintarCats();
     pintarContacto();
     marcarEstado();
@@ -220,56 +223,62 @@
     editor.querySelector(".editor__cuerpo").scrollTop = 0;
   }
 
-  function pintarFotos(cargando = 0) {
-    const n = ed.fotos.length;
-    $("#eFotos").innerHTML =
-      ed.fotos.map((f, i) => `
-        <div class="foto">
-          ${imgFoto(f)}
-          ${i === 0 ? `<span class="foto__principal">Principal</span>` : ""}
-          ${nuevas.has(f) ? `<span class="foto__nueva">Nueva</span>` : ""}
-          <div class="foto__acciones">
-            <button type="button" data-f="${i}" data-acc="izq" aria-label="Mover a la izquierda" ${i === 0 ? "disabled" : ""}>◀</button>
-            <button type="button" class="quitar" data-f="${i}" data-acc="quitar" aria-label="Quitar foto">✕</button>
-            <button type="button" data-f="${i}" data-acc="der" aria-label="Mover a la derecha" ${i === n - 1 ? "disabled" : ""}>▶</button>
-          </div>
-        </div>`).join("") +
-      Array.from({ length: cargando }, () => `<div class="foto foto--cargando">Procesando…</div>`).join("") +
-      (n < 12 ? `<label class="foto foto--agregar"><div><span>+</span>Agregar fotos</div><input type="file" accept="image/*" multiple id="eArchivo"></label>` : "");
-  }
-
-  $("#eFotos").addEventListener("click", (e) => {
-    const b = e.target.closest("[data-acc]");
-    if (!b) return;
-    const i = +b.dataset.f;
-    if (b.dataset.acc === "quitar") {
-      if (!confirm("¿Quitar esta foto de la pieza?")) return;
-      ed.fotos.splice(i, 1);
-    } else {
-      const j = b.dataset.acc === "izq" ? i - 1 : i + 1;
-      [ed.fotos[i], ed.fotos[j]] = [ed.fotos[j], ed.fotos[i]];
+  // Grilla de fotos reutilizable (piezas y combos). getObj() devuelve lo que se edita; getSlug() el prefijo del nombre.
+  function grillaFotos(cont, getObj, getSlug, que) {
+    function pintar(cargando = 0) {
+      const fotos = getObj().fotos;
+      const n = fotos.length;
+      cont.innerHTML =
+        fotos.map((f, i) => `
+          <div class="foto">
+            ${imgFoto(f)}
+            ${i === 0 ? `<span class="foto__principal">Principal</span>` : ""}
+            ${nuevas.has(f) ? `<span class="foto__nueva">Nueva</span>` : ""}
+            <div class="foto__acciones">
+              <button type="button" data-f="${i}" data-acc="izq" aria-label="Mover a la izquierda" ${i === 0 ? "disabled" : ""}>◀</button>
+              <button type="button" class="quitar" data-f="${i}" data-acc="quitar" aria-label="Quitar foto">✕</button>
+              <button type="button" data-f="${i}" data-acc="der" aria-label="Mover a la derecha" ${i === n - 1 ? "disabled" : ""}>▶</button>
+            </div>
+          </div>`).join("") +
+        Array.from({ length: cargando }, () => `<div class="foto foto--cargando">Procesando…</div>`).join("") +
+        (n < 12 ? `<label class="foto foto--agregar"><div><span>+</span>Agregar fotos</div><input type="file" accept="image/*" multiple></label>` : "");
     }
-    pintarFotos();
-  });
-
-  $("#eFotos").addEventListener("change", async (e) => {
-    if (e.target.id !== "eArchivo") return;
-    const files = [...e.target.files].slice(0, 12 - ed.fotos.length);
-    if (!files.length) return;
-    let pendientes = files.length;
-    pintarFotos(pendientes);
-    for (const file of files) {
-      try {
-        const r = await achicar(file);
-        const nombre = nombreNuevo($("#eId").value.trim() || ed.id);
-        nuevas.set(nombre, r);
-        ed.fotos.push(nombre);
-      } catch (err) {
-        aviso(err.message);
+    cont.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-acc]");
+      if (!b) return;
+      const fotos = getObj().fotos;
+      const i = +b.dataset.f;
+      if (b.dataset.acc === "quitar") {
+        if (!confirm(`¿Quitar esta foto ${que}?`)) return;
+        fotos.splice(i, 1);
+      } else {
+        const j = b.dataset.acc === "izq" ? i - 1 : i + 1;
+        [fotos[i], fotos[j]] = [fotos[j], fotos[i]];
       }
-      pintarFotos(--pendientes);
-    }
-  });
+      pintar();
+    });
+    cont.addEventListener("change", async (e) => {
+      if (e.target.type !== "file") return;
+      const obj = getObj();
+      const files = [...e.target.files].slice(0, 12 - obj.fotos.length);
+      if (!files.length) return;
+      let pendientes = files.length;
+      pintar(pendientes);
+      for (const file of files) {
+        try {
+          const r = await achicar(file);
+          const nombre = nombreNuevo(getSlug());
+          nuevas.set(nombre, r);
+          obj.fotos.push(nombre);
+        } catch (err) {
+          aviso(err.message);
+        }
+        pintar(--pendientes);
+      }
+    });
+    return pintar;
+  }
+  const pintarFotos = grillaFotos($("#eFotos"), () => ed, () => $("#eId").value.trim() || ed.id, "de la pieza");
 
   $("#fEditor").addEventListener("submit", (e) => {
     e.preventDefault();
@@ -292,18 +301,188 @@
       descripcion: $("#eDesc").value.trim(),
       visible: $("#eVisible").checked,
     });
-    if (edIndice >= 0) datos.productos[edIndice] = ed;
-    else datos.productos.push(ed);
+    if (edIndice >= 0) {
+      const viejo = datos.productos[edIndice].id;
+      if (viejo !== id) for (const c of datos.combos) for (const x of c.piezas) if (x.id === viejo) x.id = id;
+      datos.productos[edIndice] = ed;
+    } else datos.productos.push(ed);
     editor.close();
-    pintarLista(); pintarCats(); marcarEstado();
+    pintarLista(); pintarCombos(); pintarCats(); marcarEstado();
     aviso("Pieza guardada. Acordate de “Publicar cambios”.");
   });
 
   $("#eBorrar").addEventListener("click", () => {
-    if (!confirm(`¿Eliminar "${datos.productos[edIndice].nombre}"? Se borra al publicar.`)) return;
+    const p = datos.productos[edIndice];
+    const enCombos = datos.combos.filter((c) => c.piezas.some((x) => x.id === p.id));
+    const extra = enCombos.length ? `\n\nTambién se saca de ${enCombos.length === 1 ? "el combo" : "los combos"}: ${enCombos.map((c) => c.nombre).join(", ")}.` : "";
+    if (!confirm(`¿Eliminar "${p.nombre}"? Se borra al publicar.${extra}`)) return;
     datos.productos.splice(edIndice, 1);
+    for (const c of enCombos) c.piezas = c.piezas.filter((x) => x.id !== p.id);
+    const vacios = datos.combos.filter((c) => !c.piezas.length);
+    if (vacios.length) {
+      datos.combos = datos.combos.filter((c) => c.piezas.length);
+      aviso(`Se eliminó el combo “${vacios.map((c) => c.nombre).join(", ")}” porque se quedó sin piezas.`);
+    }
     editor.close();
-    pintarLista(); pintarCats(); marcarEstado();
+    pintarLista(); pintarCombos(); pintarCats(); marcarEstado();
+  });
+
+  /* ---------- Combos ---------- */
+  const porIdP = (id) => datos.productos.find((p) => p.id === id);
+  const fotoCombo = (c) => c.fotos[0] || (c.piezas.map((x) => porIdP(x.id)).find((p) => p && p.fotos[0]) || {}).fotos?.[0];
+  const sumaSuelto = (c) => {
+    let t = 0;
+    for (const x of c.piezas) {
+      const p = porIdP(x.id);
+      if (!p || typeof p.precio !== "number") return null;
+      t += p.precio * x.cant;
+    }
+    return t;
+  };
+  const totalPiezasCombo = (c) => c.piezas.reduce((a, x) => a + x.cant, 0);
+
+  function pintarCombos() {
+    const arr = datos.combos;
+    $("#listaCombos").innerHTML = arr.length
+      ? arr.map((c, i) => {
+          const f = fotoCombo(c);
+          const n = totalPiezasCombo(c);
+          return `
+        <li class="pieza ${c.visible === false ? "oculta" : ""}">
+          <button class="pieza__abrir" data-editar-combo="${i}">
+            ${f ? imgFoto(f, "miniatura") : `<div class="miniatura"></div>`}
+            <div class="pieza__txt">
+              <div class="pieza__nombre">${esc(c.nombre)}</div>
+              <div class="pieza__sub">
+                ${c.visible === false ? `<span class="etiqueta etiqueta--gris">Oculto</span>` : ""}
+                ${n} pieza${n === 1 ? "" : "s"} · ${esc(precioTxt(c))}
+              </div>
+            </div>
+          </button>
+          <div class="mover">
+            <button data-mover-combo="${i}" data-d="-1" aria-label="Subir" ${i === 0 ? "disabled" : ""}>▲</button>
+            <button data-mover-combo="${i}" data-d="1" aria-label="Bajar" ${i === arr.length - 1 ? "disabled" : ""}>▼</button>
+          </div>
+        </li>`;
+        }).join("")
+      : `<li class="vacio">Todavía no hay combos. Creá uno con “+ Nuevo combo”.</li>`;
+  }
+  $("#listaCombos").addEventListener("click", (e) => {
+    const m = e.target.closest("[data-mover-combo]");
+    if (m) {
+      const i = +m.dataset.moverCombo, j = i + +m.dataset.d;
+      const arr = datos.combos;
+      if (j < 0 || j >= arr.length) return;
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+      pintarCombos(); marcarEstado();
+      return;
+    }
+    const b = e.target.closest("[data-editar-combo]");
+    if (b) abrirCombo(+b.dataset.editarCombo);
+  });
+  $("#bNuevoCombo").addEventListener("click", () => abrirCombo(-1));
+
+  const comboEd = $("#comboEd");
+  let ckIndice = -1;
+  let ck = null;
+
+  function siguienteIdCombo() {
+    const nums = datos.combos.map((c) => parseInt(String(c.id).replace(/\D/g, ""), 10)).filter(Number.isFinite);
+    return "C" + ((nums.length ? Math.max(...nums) : 0) + 1);
+  }
+
+  function abrirCombo(i) {
+    ckIndice = i;
+    ck = i >= 0
+      ? clonar(datos.combos[i])
+      : { id: siguienteIdCombo(), nombre: "", piezas: [], precio: null, descripcion: "", visible: true, fotos: [] };
+    $("#kTitulo").textContent = i >= 0 ? "Editar combo" : "Nuevo combo";
+    $("#kId").value = ck.id;
+    $("#kNombre").value = ck.nombre;
+    $("#kPrecio").value = typeof ck.precio === "number" ? ck.precio : "";
+    $("#kDesc").value = ck.descripcion || "";
+    $("#kVisible").checked = ck.visible !== false;
+    $("#kBuscar").value = "";
+    $("#kBorrar").hidden = i < 0;
+    $("#kError").hidden = true;
+    pintarFotosCombo();
+    pintarPiezasCombo();
+    comboEd.showModal();
+    comboEd.querySelector(".editor__cuerpo").scrollTop = 0;
+  }
+  const pintarFotosCombo = grillaFotos($("#kFotos"), () => ck, () => "combo" + ($("#kId").value.trim() || ck.id), "del combo");
+
+  function pintarPiezasCombo() {
+    const q = $("#kBuscar").value.trim().toLowerCase();
+    const cant = Object.fromEntries(ck.piezas.map((x) => [x.id, x.cant]));
+    $("#kPiezas").innerHTML = datos.productos
+      .filter((p) => !q || p.nombre.toLowerCase().includes(q) || p.id.toLowerCase().includes(q))
+      .map((p) => {
+        const n = cant[p.id] || 0;
+        return `<li class="kp ${n ? "kp--sel" : ""}">
+          ${p.fotos[0] ? imgFoto(p.fotos[0], "kp__foto") : `<div class="kp__foto"></div>`}
+          <div class="kp__txt"><div class="pieza__nombre">${esc(p.nombre)}</div><div class="pieza__sub">N° ${esc(p.id)} · ${esc(precioTxt(p))}</div></div>
+          ${n
+            ? `<div class="kp__cant"><button type="button" data-kp="${esc(p.id)}" data-d="-1" aria-label="Menos">−</button><output>${n}</output><button type="button" data-kp="${esc(p.id)}" data-d="1" aria-label="Más">+</button></div>`
+            : `<button type="button" class="kp__sumar" data-kp="${esc(p.id)}" data-d="1">+ Sumar</button>`}
+        </li>`;
+      }).join("") || `<li class="vacio">No hay piezas con ese nombre.</li>`;
+    pintarResumenCombo();
+  }
+  function pintarResumenCombo() {
+    const n = totalPiezasCombo(ck);
+    const suelto = sumaSuelto(ck);
+    $("#kResumen").innerHTML = n
+      ? `<strong>Incluye:</strong> ${ck.piezas.map((x) => `${x.cant} x ${esc((porIdP(x.id) || {}).nombre || x.id)}`).join(", ")}` +
+        (suelto ? `<br><small>Por separado suman $${suelto.toLocaleString("es-AR")}.</small>` : "")
+      : `Todavía no elegiste piezas. Tocá “+ Sumar” en las que van en el combo.`;
+  }
+  $("#kBuscar").addEventListener("input", pintarPiezasCombo);
+  $("#kPiezas").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-kp]");
+    if (!b) return;
+    const id = b.dataset.kp;
+    const x = ck.piezas.find((y) => y.id === id);
+    if (x) x.cant = Math.min(99, x.cant + +b.dataset.d);
+    else ck.piezas.push({ id, cant: 1 });
+    ck.piezas = ck.piezas.filter((y) => y.cant > 0);
+    pintarPiezasCombo();
+  });
+
+  $("#fCombo").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const id = $("#kId").value.trim();
+    const nombre = $("#kNombre").value.trim();
+    const precioStr = $("#kPrecio").value.trim();
+    const error = (m) => { $("#kError").textContent = m; $("#kError").hidden = false; $("#kError").scrollIntoView({ block: "nearest" }); };
+    if (!/^[0-9a-zA-Z-]+$/.test(id)) return error("El código solo puede tener números, letras o guiones.");
+    if (datos.combos.some((c, i) => c.id === id && i !== ckIndice)) return error(`Ya existe otro combo con el código ${id}.`);
+    if (!nombre) return error("Falta el nombre.");
+    if (precioStr && !(Number(precioStr) >= 0)) return error("El precio no es válido.");
+    if (!ck.piezas.length) return error("Sumá al menos una pieza al combo.");
+    Object.assign(ck, {
+      id,
+      nombre,
+      precio: precioStr ? Math.round(Number(precioStr)) : null,
+      descripcion: $("#kDesc").value.trim(),
+      visible: $("#kVisible").checked,
+    });
+    if (ckIndice >= 0) datos.combos[ckIndice] = ck;
+    else datos.combos.push(ck);
+    comboEd.close();
+    pintarCombos(); marcarEstado();
+    aviso("Combo guardado. Acordate de “Publicar cambios”.");
+  });
+
+  $("#kBorrar").addEventListener("click", () => {
+    if (!confirm(`¿Eliminar el combo "${datos.combos[ckIndice].nombre}"? Se borra al publicar.`)) return;
+    datos.combos.splice(ckIndice, 1);
+    comboEd.close();
+    pintarCombos(); marcarEstado();
+  });
+
+  comboEd.addEventListener("click", (e) => {
+    if (e.target === comboEd || e.target.closest("[data-cerrar]")) comboEd.close();
   });
 
   editor.addEventListener("click", (e) => {
@@ -376,7 +555,7 @@
   $("#bPublicar").addEventListener("click", async () => {
     if (!haySucio()) return;
     if (Object.values(datos.categorias).some((v) => !v.trim())) return aviso("Hay una categoría sin nombre.");
-    const usadas = new Set(datos.productos.flatMap((p) => p.fotos));
+    const usadas = fotosUsadas();
     const aSubir = [...nuevas.entries()].filter(([n, f]) => usadas.has(n) && !f.sha);
     try {
       for (let i = 0; i < aSubir.length; i++) {

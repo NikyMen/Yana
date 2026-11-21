@@ -13,7 +13,7 @@ export default handler("POST", async (req) => {
     throw new HttpError(409, "El catálogo cambió desde que abriste el panel (¿otra pestaña?). Recargá la página y volvé a hacer los cambios.");
   }
 
-  const usadas = new Set(limpio.productos.flatMap((p) => p.fotos));
+  const usadas = new Set([...limpio.productos, ...limpio.combos].flatMap((p) => p.fotos));
   const nuevas = (Array.isArray(fotos) ? fotos : [])
     .filter((f) => f && FOTO_RE.test(f.nombre) && /^[0-9a-f]{40}$/.test(f.sha) && usadas.has(f.nombre))
     .map((f) => ({ path: DIR + f.nombre, mode: "100644", type: "blob", sha: f.sha }));
@@ -36,7 +36,7 @@ export default handler("POST", async (req) => {
   const n = limpio.productos.length;
   const commit = await gh("/git/commits", {
     method: "POST",
-    body: { message: `Panel: actualiza catálogo (${n} piezas${nuevas.length ? `, ${nuevas.length} foto${nuevas.length === 1 ? "" : "s"} nueva${nuevas.length === 1 ? "" : "s"}` : ""})`, tree: tree.sha, parents: [head] },
+    body: { message: `Panel: actualiza catálogo (${n} piezas${limpio.combos.length ? `, ${limpio.combos.length} combos` : ""}${nuevas.length ? `, ${nuevas.length} foto${nuevas.length === 1 ? "" : "s"} nueva${nuevas.length === 1 ? "" : "s"}` : ""})`, tree: tree.sha, parents: [head] },
   });
   try {
     await gh(`/git/refs/heads/${rama()}`, { method: "PATCH", body: { sha: commit.sha, force: false } });

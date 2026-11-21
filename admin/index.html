@@ -48,6 +48,7 @@
 
   <nav class="tabs" role="tablist">
     <button role="tab" data-tab="piezas" aria-selected="true">Piezas</button>
+    <button role="tab" data-tab="combos" aria-selected="false">Combos</button>
     <button role="tab" data-tab="categorias" aria-selected="false">Categorías</button>
     <button role="tab" data-tab="contacto" aria-selected="false">Contacto</button>
   </nav>
@@ -60,6 +61,15 @@
         <button class="btn btn--violeta" id="bNueva">+ Nueva pieza</button>
       </div>
       <ul class="lista" id="lista"></ul>
+    </section>
+
+    <!-- Combos -->
+    <section data-panel="combos" hidden>
+      <p class="ayuda">Varias piezas juntas a un precio especial. Aparecen arriba del catálogo en la web. Si no le subís fotos, se muestran las de sus piezas.</p>
+      <div class="herr herr--fin">
+        <button class="btn btn--violeta" id="bNuevoCombo">+ Nuevo combo</button>
+      </div>
+      <ul class="lista" id="listaCombos"></ul>
     </section>
 
     <!-- Categorías -->
@@ -118,6 +128,38 @@
       <label class="switch"><input type="checkbox" id="eVisible"><span></span>Mostrar en la web</label>
       <p class="error" id="eError" hidden></p>
       <button type="button" class="btn-borrar" id="eBorrar">Eliminar esta pieza</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Editor de combo -->
+<dialog class="editor" id="comboEd" aria-labelledby="kTitulo">
+  <form method="dialog" id="fCombo">
+    <header class="editor__head">
+      <button type="button" class="btn-txt" data-cerrar>Cancelar</button>
+      <h2 id="kTitulo">Editar combo</h2>
+      <button class="btn btn--violeta btn--chico">Listo</button>
+    </header>
+    <div class="editor__cuerpo">
+      <div class="fila">
+        <label class="campo campo--chico">Código<input id="kId" required maxlength="10"></label>
+        <label class="campo">Nombre<input id="kNombre" required maxlength="80" placeholder="Ej: Combo velas"></label>
+      </div>
+      <label class="campo">Precio del combo ($)<input id="kPrecio" type="number" min="0" step="1" inputmode="numeric" placeholder="Vacío = Consultar precio"></label>
+      <div class="fotos">
+        <div class="fotos__titulo">Piezas del combo</div>
+        <p class="kresumen" id="kResumen"></p>
+        <input type="search" class="kbuscar" id="kBuscar" placeholder="Buscar pieza…" aria-label="Buscar pieza">
+        <ul class="kpiezas" id="kPiezas"></ul>
+      </div>
+      <div class="fotos">
+        <div class="fotos__titulo">Fotos (opcional) <small>Si no subís ninguna, la web muestra las fotos de las piezas.</small></div>
+        <div class="fotos__grilla" id="kFotos"></div>
+      </div>
+      <label class="campo">Descripción (opcional)<textarea id="kDesc" rows="3" maxlength="1000" placeholder="Ej: ideal para regalar"></textarea></label>
+      <label class="switch"><input type="checkbox" id="kVisible"><span></span>Mostrar en la web</label>
+      <p class="error" id="kError" hidden></p>
+      <button type="button" class="btn-borrar" id="kBorrar">Eliminar este combo</button>
     </div>
   </form>
 </dialog>

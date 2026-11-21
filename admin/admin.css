@@ -59,7 +59,8 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 600; color: var(--violeta-o
 .menu__lista a, .menu__lista button { text-align: left; padding: 10px 12px; border-radius: 10px; border: 0; background: none; text-decoration: none; font-size: 15px; }
 .menu__lista a:hover, .menu__lista button:hover { background: var(--fondo); }
 
-.tabs { display: flex; gap: 4px; padding: 10px 16px 0; max-width: 900px; margin: 0 auto; }
+.tabs { display: flex; gap: 4px; padding: 10px 16px 0; max-width: 900px; margin: 0 auto; overflow-x: auto; scrollbar-width: none; }
+.tabs button { flex: none; }
 .tabs button { border: 0; background: none; padding: 10px 14px; font-weight: 700; color: var(--texto-suave); border-bottom: 3px solid transparent; }
 .tabs button[aria-selected="true"] { color: var(--violeta); border-color: var(--violeta); }
 .contenido { max-width: 900px; margin: 0 auto; padding: 16px 16px 60px; }
@@ -148,4 +149,22 @@ dialog::backdrop { background: rgba(30, 22, 64, .55); }
   .editor form { max-height: 100dvh; height: 100%; }
   .fila { flex-wrap: wrap; }
   .herr .btn { padding: 10px 14px; }
+  .tabs { padding-inline: 6px; gap: 0; }
+  .tabs button { padding: 10px 9px; font-size: 15px; }
 }
+
+/* Combos */
+.herr--fin { justify-content: flex-end; }
+.kresumen { margin: 0 0 10px; font-size: 14px; color: var(--texto); background: var(--blanco); border-radius: 12px; padding: 10px 12px; border-left: 4px solid var(--violeta); }
+.kresumen small { color: var(--texto-suave); }
+.kbuscar { font: inherit; font-size: 16px; width: 100%; border: 1.5px solid var(--lila); border-radius: 12px; padding: 9px 12px; background: var(--blanco); margin-bottom: 8px; }
+.kbuscar:focus { outline: none; border-color: var(--violeta); }
+.kpiezas { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; max-height: 340px; overflow-y: auto; }
+.kp { display: flex; align-items: center; gap: 10px; background: var(--blanco); border-radius: 12px; padding: 6px 8px; border: 1.5px solid transparent; }
+.kp--sel { border-color: var(--violeta); background: var(--lila-suave); }
+.kp__foto { width: 44px; height: 44px; border-radius: 8px; object-fit: cover; background: var(--lila-suave); flex: none; }
+.kp__txt { flex: 1; min-width: 0; }
+.kp__sumar { border: 0; background: var(--lila-suave); color: var(--violeta); font-weight: 700; font-size: 13px; padding: 7px 12px; border-radius: 999px; white-space: nowrap; }
+.kp__cant { display: inline-flex; align-items: center; background: var(--blanco); border: 1.5px solid var(--lila); border-radius: 999px; overflow: hidden; flex: none; }
+.kp__cant button { border: 0; background: none; width: 32px; height: 30px; font-size: 18px; color: var(--violeta); }
+.kp__cant output { min-width: 22px; text-align: center; font-weight: 700; }
