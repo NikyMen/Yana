@@ -2,7 +2,7 @@ import { handler, exigirSesion, gh, headActual, rama, limpiarDatos, HttpError, F
 
 const DIR = "img/piezas/";
 
-// Guarda el catálogo + fotos nuevas en un solo commit. Vercel lo publica solo al detectar el commit.
+// Guarda el catálogo + fotos nuevas en un solo commit. Netlify lo publica solo al detectar el commit.
 export default handler("POST", async (req) => {
   exigirSesion(req);
   const { datos, base, fotos = [], borrar = [] } = req.body || {};

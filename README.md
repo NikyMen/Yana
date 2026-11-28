@@ -9,7 +9,7 @@ fotos, categorías y datos de contacto sin tocar código.
 
 - Se entra con una contraseña (`ADMIN_PASSWORD`).
 - Al tocar **Publicar cambios**, el panel guarda todo (catálogo + fotos nuevas) como un
-  commit en este repo de GitHub. Vercel detecta el commit y republica la web sola en 1–2 minutos.
+  commit en este repo de GitHub. Netlify detecta el commit y republica la web sola en 1–2 minutos.
 - Las fotos se achican en el celular antes de subirse (máx. 1400 px), así la web carga rápido.
 - Las fotos que se quitan de todas las piezas se borran del repo en el mismo commit.
 
@@ -21,9 +21,10 @@ fotos, categorías y datos de contacto sin tocar código.
 | `data/productos.json` | El catálogo y los combos (lo edita el panel) |
 | `img/piezas/` | Fotos de las piezas |
 | `admin/` | Panel de administración |
-| `api/` | Funciones de Vercel que usa el panel (login y guardado en GitHub) |
+| `api/` | Lógica del panel (login y guardado en GitHub) |
+| `netlify/functions/` | Expone `api/` como Netlify Functions en `/api/*` |
 
-## Variables de entorno (en Vercel)
+## Variables de entorno (en Netlify → Project configuration → Environment variables)
 
 | Variable | Valor |
 | --- | --- |
@@ -38,4 +39,4 @@ fotos, categorías y datos de contacto sin tocar código.
 python -m http.server 5173
 ```
 
-y abrir http://localhost:5173 (el panel necesita las funciones de Vercel: `npx vercel dev`).
+y abrir http://localhost:5173 (el panel necesita las funciones: `npx netlify dev`).

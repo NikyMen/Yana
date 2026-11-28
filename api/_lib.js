@@ -1,4 +1,4 @@
-// Utilidades compartidas por las funciones de /api (Vercel no publica archivos que empiezan con "_").
+// Utilidades compartidas por las funciones de /api (Netlify las corre vía netlify/functions).
 import crypto from "node:crypto";
 
 export const DATA_PATH = "data/productos.json";
@@ -9,7 +9,7 @@ const env = (k, def) => {
   const v = process.env[k];
   if (v == null || v === "") {
     if (def !== undefined) return def;
-    throw new HttpError(500, `Falta configurar la variable ${k} en Vercel.`);
+    throw new HttpError(500, `Falta configurar la variable ${k} en Netlify.`);
   }
   return v;
 };
@@ -62,7 +62,7 @@ export async function gh(ruta, { method = "GET", body } = {}) {
   const json = txt ? JSON.parse(txt) : {};
   if (!r.ok) {
     let msg = `GitHub: ${json.message || r.status}`;
-    if (r.status === 401) msg = "El token de GitHub (GITHUB_TOKEN en Vercel) es inválido o venció. Hay que generar uno nuevo.";
+    if (r.status === 401) msg = "El token de GitHub (GITHUB_TOKEN en Netlify) es inválido o venció. Hay que generar uno nuevo.";
     else if (r.status === 403 && /not accessible/i.test(json.message || ""))
       msg = "El token de GitHub no tiene permiso para guardar. En GitHub → Settings → Developer settings → Fine-grained tokens, dale acceso al repo Yana con el permiso “Contents: Read and write”.";
     const e = new HttpError(r.status === 401 || r.status === 403 ? 500 : r.status, msg);

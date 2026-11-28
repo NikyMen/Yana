@@ -1,6 +1,6 @@
 import { handler, exigirSesion, gh, headActual, DATA_PATH } from "./_lib.js";
 
-// Devuelve el catálogo tal como está en GitHub (lo último guardado, aunque Vercel todavía no lo haya publicado).
+// Devuelve el catálogo tal como está en GitHub (lo último guardado, aunque Netlify todavía no lo haya publicado).
 export default handler("GET", async (req) => {
   exigirSesion(req);
   const base = await headActual();
