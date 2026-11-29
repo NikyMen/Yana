@@ -269,24 +269,5 @@
       ]
     }
   ],
-  "combos": [
-    {
-      "id": "C1",
-      "nombre": "123",
-      "piezas": [
-        {
-          "id": "01",
-          "cant": 1
-        },
-        {
-          "id": "02",
-          "cant": 1
-        }
-      ],
-      "precio": 1,
-      "descripcion": "",
-      "visible": true,
-      "fotos": []
-    }
-  ]
+  "combos": []
 }
