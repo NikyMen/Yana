@@ -18,7 +18,7 @@
       "nombre": "Bandeja ovalada",
       "categoria": "bandejas",
       "medidas": "18 x 10 x 2 cm",
-      "precio": null,
+      "precio": 1800,
       "descripcion": "",
       "visible": true,
       "fotos": [
@@ -30,7 +30,7 @@
       "nombre": "Portavela flor de loto",
       "categoria": "velas",
       "medidas": "9 x 4,5 cm",
-      "precio": null,
+      "precio": 1500,
       "descripcion": "",
       "visible": true,
       "fotos": [
@@ -43,7 +43,7 @@
       "nombre": "Porta sahumerio",
       "categoria": "velas",
       "medidas": "18 x 10 x 2 cm",
-      "precio": null,
+      "precio": 1700,
       "descripcion": "",
       "visible": true,
       "fotos": [
@@ -55,7 +55,7 @@
       "nombre": "Fantasmita",
       "categoria": "figuras",
       "medidas": "5 x 6,1 cm",
-      "precio": null,
+      "precio": 1600,
       "descripcion": "",
       "visible": true,
       "fotos": [
@@ -68,7 +68,7 @@
       "nombre": "Frutillas",
       "categoria": "figuras",
       "medidas": "4,5 x 4 cm",
-      "precio": null,
+      "precio": 1600,
       "descripcion": "",
       "visible": true,
       "fotos": [
@@ -80,7 +80,7 @@
       "nombre": "Osito con corazón",
       "categoria": "figuras",
       "medidas": "5 x 4,8 cm",
-      "precio": null,
+      "precio": 1500,
       "descripcion": "",
       "visible": true,
       "fotos": [
@@ -93,7 +93,7 @@
       "nombre": "Cenicero de huella",
       "categoria": "hogar",
       "medidas": "5 x 6,1 cm",
-      "precio": null,
+      "precio": 2500,
       "descripcion": "",
       "visible": true,
       "fotos": [
@@ -105,7 +105,7 @@
       "nombre": "Mini tortuguitas",
       "categoria": "figuras",
       "medidas": "2,1 x 1,6 cm",
-      "precio": null,
+      "precio": 150,
       "descripcion": "",
       "visible": true,
       "fotos": [
@@ -118,7 +118,7 @@
       "nombre": "Maceta con plato",
       "categoria": "macetas",
       "medidas": "13,6 x 2,2 cm",
-      "precio": null,
+      "precio": 3000,
       "descripcion": "",
       "visible": true,
       "fotos": [
@@ -128,10 +128,10 @@
     },
     {
       "id": "10",
-      "nombre": "Planteritos / Portavela",
+      "nombre": "Planteritos / Portavela x2",
       "categoria": "macetas",
       "medidas": "Diámetro de la cavidad: 5 cm",
-      "precio": null,
+      "precio": 1800,
       "descripcion": "",
       "visible": true,
       "fotos": [
@@ -144,7 +144,7 @@
       "nombre": "Patito",
       "categoria": "figuras",
       "medidas": "4 x 4,5 x 3 cm",
-      "precio": null,
+      "precio": 1500,
       "descripcion": "",
       "visible": true,
       "fotos": [
@@ -157,7 +157,7 @@
       "nombre": "Bandeja profunda oval",
       "categoria": "bandejas",
       "medidas": "18 x 10,5 x 4 cm",
-      "precio": null,
+      "precio": 2200,
       "descripcion": "",
       "visible": true,
       "fotos": [
@@ -170,7 +170,7 @@
       "nombre": "Alhajero de tortuga",
       "categoria": "bandejas",
       "medidas": "Base 10,75 x 7,30 cm + tapa 6,50 x 3,35 cm",
-      "precio": null,
+      "precio": 2000,
       "descripcion": "",
       "visible": true,
       "fotos": [
@@ -182,7 +182,7 @@
       "nombre": "Maceta de elefante",
       "categoria": "macetas",
       "medidas": "13,4 x 8,2 cm",
-      "precio": null,
+      "precio": 3000,
       "descripcion": "",
       "visible": true,
       "fotos": [
@@ -195,7 +195,7 @@
       "nombre": "Bandeja ondulada",
       "categoria": "bandejas",
       "medidas": "21 x 14,5 cm",
-      "precio": null,
+      "precio": 1700,
       "descripcion": "",
       "visible": true,
       "fotos": [
@@ -208,7 +208,7 @@
       "nombre": "Portavela circular rayado",
       "categoria": "velas",
       "medidas": "8,2 x 3,9 cm",
-      "precio": null,
+      "precio": 1600,
       "descripcion": "",
       "visible": true,
       "fotos": [
@@ -221,7 +221,7 @@
       "nombre": "Plato para maceta",
       "categoria": "macetas",
       "medidas": "9 cm",
-      "precio": null,
+      "precio": 1700,
       "descripcion": "",
       "visible": true,
       "fotos": [
@@ -234,7 +234,7 @@
       "nombre": "Porta vaso mandala",
       "categoria": "hogar",
       "medidas": "10 cm",
-      "precio": null,
+      "precio": 1200,
       "descripcion": "",
       "visible": true,
       "fotos": [
@@ -247,7 +247,7 @@
       "nombre": "Bandeja hexagonal",
       "categoria": "bandejas",
       "medidas": "7,5 x 6,5 cm",
-      "precio": null,
+      "precio": 1600,
       "descripcion": "",
       "visible": true,
       "fotos": [
@@ -260,14 +260,172 @@
       "nombre": "Joyero / Caramelera",
       "categoria": "bandejas",
       "medidas": "8,5 x 10 cm",
-      "precio": null,
+      "precio": 2400,
       "descripcion": "",
       "visible": true,
       "fotos": [
         "20_2.jpg",
         "20_1.jpg"
       ]
+    },
+    {
+      "id": "21",
+      "nombre": "Bandeja Hoja Alargada",
+      "categoria": "bandejas",
+      "medidas": "",
+      "precio": 1800,
+      "descripcion": "",
+      "visible": true,
+      "fotos": [
+        "21-mxff0u16d7j.jpg",
+        "21-mxff0u3ldec.jpg"
+      ]
+    },
+    {
+      "id": "22",
+      "nombre": "Florero rayado",
+      "categoria": "bandejas",
+      "medidas": "",
+      "precio": 1797,
+      "descripcion": "",
+      "visible": true,
+      "fotos": [
+        "22-mxff7kdmp0p.jpg",
+        "22-mxff7kfo8im.jpg",
+        "22-mxff7ki6yzf.jpg",
+        "22-mxff7kjaxy9.jpg"
+      ]
+    },
+    {
+      "id": "23",
+      "nombre": "Angel corazon",
+      "categoria": "bandejas",
+      "medidas": "",
+      "precio": 1900,
+      "descripcion": "",
+      "visible": true,
+      "fotos": [
+        "23-mxffb7m90nj.jpg",
+        "23-mxffb7oj7xb.jpg",
+        "23-mxffb7qfr6s.jpg"
+      ]
+    },
+    {
+      "id": "24",
+      "nombre": "Arbol de Navidad",
+      "categoria": "bandejas",
+      "medidas": "",
+      "precio": 1800,
+      "descripcion": "",
+      "visible": true,
+      "fotos": [
+        "24-mxffhgwef5u.jpg",
+        "24-mxffhgx2q7m.jpg"
+      ]
     }
   ],
-  "combos": []
+  "combos": [
+    {
+      "id": "C1",
+      "nombre": "Combo 1",
+      "piezas": [
+        {
+          "id": "01",
+          "cant": 1
+        },
+        {
+          "id": "02",
+          "cant": 1
+        },
+        {
+          "id": "03",
+          "cant": 1
+        }
+      ],
+      "precio": null,
+      "descripcion": "",
+      "visible": true,
+      "fotos": []
+    },
+    {
+      "id": "C2",
+      "nombre": "Combo 2",
+      "piezas": [
+        {
+          "id": "01",
+          "cant": 1
+        },
+        {
+          "id": "22",
+          "cant": 1
+        },
+        {
+          "id": "16",
+          "cant": 1
+        }
+      ],
+      "precio": null,
+      "descripcion": "",
+      "visible": true,
+      "fotos": []
+    },
+    {
+      "id": "C3",
+      "nombre": "Combo Jardin",
+      "piezas": [
+        {
+          "id": "14",
+          "cant": 1
+        },
+        {
+          "id": "09",
+          "cant": 1
+        },
+        {
+          "id": "17",
+          "cant": 1
+        }
+      ],
+      "precio": null,
+      "descripcion": "",
+      "visible": true,
+      "fotos": []
+    },
+    {
+      "id": "C4",
+      "nombre": "Combo 3",
+      "piezas": [
+        {
+          "id": "19",
+          "cant": 1
+        },
+        {
+          "id": "02",
+          "cant": 1
+        }
+      ],
+      "precio": null,
+      "descripcion": "",
+      "visible": true,
+      "fotos": []
+    },
+    {
+      "id": "C5",
+      "nombre": "Combo 4",
+      "piezas": [
+        {
+          "id": "20",
+          "cant": 1
+        },
+        {
+          "id": "18",
+          "cant": 1
+        }
+      ],
+      "precio": null,
+      "descripcion": "",
+      "visible": true,
+      "fotos": []
+    }
+  ]
 }
